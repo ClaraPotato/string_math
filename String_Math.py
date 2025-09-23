@@ -641,6 +641,3 @@ class String_Math:
             nums = num + ',' + nums
         *n, = nums.split(',')
         return String_Math.s_mult(*n)
-    
-if __name__ == '__main__':
-    String_Math.s_add('5','10','10')
