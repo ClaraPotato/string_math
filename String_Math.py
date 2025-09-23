@@ -16,6 +16,44 @@ class String_Math:
     def __repr__(self):
         return f'{type(self).__name__}(value=\'{self.__n}\')'
 
+    def __pos__(self):
+        return String_Math(f'{self.__n}') if self.__n[0] != '-' else String_Math(self.__n[1:])
+    
+    def __neg__(self):
+        return String_Math(f'-{self.__n}') if self.__n[0] != '-' else String_Math(self.__n[1:])
+    
+    def __abs__(self):
+        return String_Math(self.__n) if self.__n[0] != '-' else String_Math(self.__n[1:])
+
+    def __floor__(self):
+        dot = self.__n.find('.')
+        if dot == -1:
+            return String_Math(self.__n)
+        if self.__n[0] != '-':
+            return String_Math(self.__n[:dot])
+        else:
+            t = String_Math.s_add(self.__n, '-1')
+            dot = t.find('.')
+            return String_Math(t[:dot])
+    
+    def __ceil__(self):
+        dot = self.__n.find('.')
+        if dot == -1:
+            return String_Math(self.__n)
+        if self.__n[0] != '-':
+            t = String_Math.s_add(self.__n, '1')
+            dot = t.find('.')
+            return String_Math(t[:dot])
+        else:
+            return String_Math(self.__n[:dot])
+        
+    def __trunc__(self):
+        dot = self.__n.find('.')
+        if dot == -1:
+            return String_Math(self.__n)
+        else:
+            return String_Math(self.__n[:dot])
+
     @property
     def n(self):
         return self.__n
@@ -24,6 +62,13 @@ class String_Math:
     def __add__(self, n: int | str | float | object):
         'Add a float. Returns another String_Math object'
         return String_Math(String_Math.s_add(self.__n, str(n)))
+
+    @__String_Math_Decorator
+    def __radd__(self, n: int | str | float):
+        if isinstance(n, (int, float, str)):
+            return String_Math(String_Math.s_add(self.__n, str(n)))
+        else:
+            return NotImplemented
     
     @__String_Math_Decorator
     def __iadd__(self, n: int | str | float | object):        
@@ -34,6 +79,13 @@ class String_Math:
     def __mul__(self, n: int | str | float | object):
         'Mult by a float. Returns another String_Math object'
         return String_Math(String_Math.s_mult(self.__n, str(n)))
+    
+    @__String_Math_Decorator
+    def __rmul__(self, n: int | str | float):
+        if isinstance(n, (int, float, str)):
+            return String_Math(String_Math.s_mult(self.__n, str(n)))
+        else:
+            return NotImplemented
 
     @__String_Math_Decorator
     def __imul__(self, n: int | str | float | object):
@@ -48,6 +100,13 @@ class String_Math:
             float = '-' + str(n)
             
         return String_Math(String_Math.s_add(self.__n, float))
+    
+    @__String_Math_Decorator
+    def __rsub__(self, n: int | str | float):
+        if isinstance(n, (int, float, str)):
+            return String_Math(String_Math.__s_sub(str(n), self.__n))
+        else:
+            return NotImplemented
 
     @__String_Math_Decorator
     def __isub__(self, n: int | str | float | object):            
@@ -63,6 +122,13 @@ class String_Math:
     def __truediv__(self, n: int | str | float | object):
         'div by a float. Returns another String_Math object'
         return String_Math(String_Math.s_div(self.__n, str(n)))
+    
+    @__String_Math_Decorator
+    def __rtruediv__(self, n: int | str | float):
+        if isinstance(n, (int, float, str)):
+            return String_Math(String_Math.s_div(str(n), self.__n))
+        else:
+            return NotImplemented
     
     @__String_Math_Decorator
     def __mod__(self, n: int | str | float | object):
@@ -262,7 +328,7 @@ class String_Math:
     def s_mult(*args: str):
         '''
         # Will multiply any number of integers or decimals passed as strings. #
-        '''
+        # Does not handle negatives at this time. #'''
         ## This will multiply any number of decimals together as strings, avoiding math rounding errors.
         String_Math.__check_floats(*args) ## Verify that the values can be floats
         m1Neg = m2Neg = False
