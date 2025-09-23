@@ -1,4 +1,169 @@
 class String_Math:
+    def __String_Math_Decorator(own_function):
+        def check_values(obj, n):
+            if type(n) == str:
+                String_Math._String_Math__check_floats(n)
+            if type(n) == object and not isinstance(n, String_Math):
+                raise TypeError(f'{n} is not a String_Math object')
+            return own_function(obj, n)
+        return check_values
+    
+    def __init__(self, num: int | str | float):
+        if type(num) == str:
+            String_Math.__check_floats(num)
+        self.__n = str(num)
+    
+    def __repr__(self):
+        return f'{type(self).__name__}(value=\'{self.__n}\')'
+
+    @property
+    def n(self):
+        return self.__n
+
+    @__String_Math_Decorator
+    def __add__(self, n: int | str | float | object):
+        'Add a float. Returns another String_Math object'
+        return String_Math(String_Math.s_add(self.__n, str(n)))
+    
+    @__String_Math_Decorator
+    def __iadd__(self, n: int | str | float | object):        
+        self.__n = String_Math.s_add(self.__n, str(n))
+        return self
+    
+    @__String_Math_Decorator
+    def __mul__(self, n: int | str | float | object):
+        'Mult by a float. Returns another String_Math object'
+        return String_Math(String_Math.s_mult(self.__n, str(n)))
+
+    @__String_Math_Decorator
+    def __imul__(self, n: int | str | float | object):
+        self.__n = String_Math.s_mult(self.__n, str(n))
+        return self
+
+    @__String_Math_Decorator
+    def __sub__(self, n: int | str | float | object):            
+        if str(n)[0] == '-':
+            float = str(n[1:])
+        else:
+            float = '-' + str(n)
+            
+        return String_Math(String_Math.s_add(self.__n, float))
+
+    @__String_Math_Decorator
+    def __isub__(self, n: int | str | float | object):            
+        if str(n)[0] == '-':
+            float = str(n[1:])
+        else:
+            float = '-' + str(n)
+            
+        self.__n = String_Math.s_add(self.__n, float)
+        return self
+
+    @__String_Math_Decorator
+    def __truediv__(self, n: int | str | float | object):
+        'div by a float. Returns another String_Math object'
+        return String_Math(String_Math.s_div(self.__n, str(n)))
+    
+    @__String_Math_Decorator
+    def __mod__(self, n: int | str | float | object):
+        return String_Math(String_Math.s_mod(self.__n, str(n)))
+
+    @__String_Math_Decorator    
+    def __imod__(self, n: int | str | float | object):
+        self.__n = String_Math(String_Math.s_mod(self.__n, str(n)))
+        return self
+
+    @__String_Math_Decorator
+    def __itruediv__(self, n: int | str | float | object):
+        self.__n = String_Math.s_div(self.__n, str(n))
+        return self
+
+    @__String_Math_Decorator    
+    def __pow__(self, n: int | str | float | object):
+        'raise to an integer power, can be positive or negative'
+        return String_Math(String_Math.s_pow(self.__n, str(n)))
+    
+    @__String_Math_Decorator
+    def __ipow__(self, n: int | str | float | object):
+        self.__n = String_Math.s_pow(self.__n, str(n))
+        return self
+
+    @__String_Math_Decorator    
+    def __eq__(self, n: int | str | float | object):
+        obj = String_Math(str(n))
+        tmp1 = self.__strip()
+        tmp2 = obj.__strip()
+
+        if tmp1 == tmp2:
+            return True
+        else:
+            return False
+    
+    @__String_Math_Decorator
+    def __lt__(self, n: int | str | float | object):            
+        obj = String_Math(str(n))
+        tmp1 = self.__strip()
+        tmp2 = obj.__strip()
+
+        if tmp1 < tmp2:
+            return True
+        else:
+            return False
+    
+    @__String_Math_Decorator
+    def __gt__(self, n: int | str | float | object):
+        obj = String_Math(str(n))
+        tmp1 = self.__strip()
+        tmp2 = obj.__strip()
+
+        if tmp1 > tmp2:
+            return True
+        else:
+            return False
+
+    @__String_Math_Decorator        
+    def __le__(self, n: int | str | float | object):
+        obj = String_Math(str(n))
+        tmp1 = self.__strip()
+        tmp2 = obj.__strip()
+
+        if tmp1 <= tmp2:
+            return True
+        else:
+            return False
+    
+    @__String_Math_Decorator    
+    def __ge__(self, n: int | str | float | object):
+        obj = String_Math(str(n))
+        tmp1 = self.__strip()
+        tmp2 = obj.__strip()
+
+        if tmp1 >= tmp2:
+            return True
+        else:
+            return False
+
+    @__String_Math_Decorator    
+    def __ne__(self, n: int | str | float | object):
+        obj = String_Math(str(n))
+        tmp1 = self.__strip()
+        tmp2 = obj.__strip()
+
+        if tmp1 != tmp2:
+            return True
+        else:
+            return False
+          
+    def __str__(self):
+        return self.n
+    
+    def __strip(self):
+        if self.__n.find('.') != -1:
+            return self.__n.strip('0').strip('.')
+        else:
+            return self.__n.lstrip('0')
+        
+    @staticmethod
     def __pad_numbers(x: str,pad: int,dir: str='left'):
         if x[0] == '-':
             x = x[1:]
@@ -14,7 +179,7 @@ class String_Math:
             res = '-' + res
         return res
 
-
+    @staticmethod
     def __get_longest(x: str):
         str_len = {}
         for a in x:
@@ -22,6 +187,7 @@ class String_Math:
         largest_key = max(str_len, key=str_len.get)
         return largest_key
 
+    @staticmethod
     def s_add(*args: str):
         '''
         # Will add any number of integers or decimals passed as strings #
@@ -92,11 +258,11 @@ class String_Math:
 
 
 
-
+    @staticmethod
     def s_mult(*args: str):
         '''
         # Will multiply any number of integers or decimals passed as strings. #
-        # Does not handle negatives at this time. #'''
+        '''
         ## This will multiply any number of decimals together as strings, avoiding math rounding errors.
         String_Math.__check_floats(*args) ## Verify that the values can be floats
         m1Neg = m2Neg = False
@@ -190,6 +356,7 @@ class String_Math:
             m1 = m1[:-dot_count] + '.' + m1[-dot_count:]
         return m1
 
+    @staticmethod
     def __check_floats(*args: str):
         for a in args:
             try:
@@ -198,6 +365,7 @@ class String_Math:
                 raise TypeError(f'The strings must be able to be converted to float!\n\'{a}\' will not convert')
         return None
 
+    @staticmethod
     def __norm_data(*args: str):
         ## This function will normalize the data to make sure all strings are the same length with the dot in the same place
         right_arguments = []
@@ -236,7 +404,8 @@ class String_Math:
 
         return padded_args
 
-    def s_div(num: str, den: str, depth: int=2, round: bool=True):
+    @staticmethod
+    def s_div(num: str, den: str, depth: int=2, round: bool=False):
         '''
         # Will divide two integers or decimals passed as strings #
         '''
@@ -284,8 +453,28 @@ class String_Math:
         else:
             del res[-1]
         return  ('-' if numNeg or denNeg else '') + ''.join(res).strip('0')
+    
+    @staticmethod
+    def s_mod(num: str, den: str):
+        String_Math.__check_floats(num, den)
+        numNeg = denNeg = False
 
+        if num[0] == '-':
+            num = num[1:]
+            numNeg = True
+        if den[0] == '-':
+            den = den[1:]
+            denNeg = True
+        if numNeg and denNeg:
+            numNeg = denNeg = False
 
+        pad_args = String_Math.__norm_data(num, den)
+        norm_args = String_Math.__norm_div(pad_args)
+        num = norm_args[1]
+        den = norm_args[0]
+        return str(int(num) % int(den))
+
+    @staticmethod
     def __norm_div(values: str):
         new_args = []
         for a in values:
@@ -299,7 +488,7 @@ class String_Math:
                 new_args.append(a)
         return new_args
 
-
+    @staticmethod
     def __s_sub(first: str, second: str):
         ## This is used to support the 's_add' function.
 
@@ -342,12 +531,14 @@ class String_Math:
             digit.insert(0,'-')
         return ''.join(digit).strip('0')
 
+    @staticmethod
     def s_sqroot(n: str,depth: str=4):
         '''
         Finds the sqare root. Only works for positive numbers.
         '''
         String_Math.__check_floats(n)
-        n = n.strip('0')
+        if n.find('-') != -1:
+            n = n.lstrip('0')
 
         guess = '1'
         res = String_Math.s_mult(guess, guess)
@@ -370,35 +561,48 @@ class String_Math:
                 d = '0.'+ ('0'*p) + '1'
                 res = String_Math.s_mult(guess, guess)
                 p += 1
-        
+
+    @staticmethod        
     def s_pow(num: str, p: str='2', depth: int=50):
         String_Math.__check_floats(num,p)
         res = num
-        p = str(int(float(p)))
 
         if float(p) == 0:
             return '1'
         if float(p) == 1:
             return res
+        
+
+        if p.find('.') != -1 and p[-1] != '.':
+            denominator = 10 ** (len(p) - p.find('.') -1)
+            numerator = p[:p.find('.')] + p[p.find('.') + 1:]
+            print(f'res: {res}\t denominator: {denominator}')
+            res = String_Math.s_nroot(res, str(denominator), depth)
+            print(f'res: {res}')
+            res = String_Math.s_pow(res, str(numerator))
+            return res[:depth+2]
 
         if p[0] == '-':
             p = p[1:]
+            p = p.strip('.')
             for i in range(int(p)-1):
                 res = String_Math.s_div('1', res, depth)
         else:
             for i in range(int(p)-1):
                 res = String_Math.s_mult(res, num)
-        return res
-    
-    def s_nroot(num: str, root: str='2', depth: int=4):
+        return res[:depth+2]
+
+    @staticmethod    
+    def s_nroot(num: str, root: str='2', depth: int=50):
         String_Math.__check_floats(num,root)
         if num.find('.') != -1:
             num = num.strip('0')
-        root = root.strip('0')
-        guess = '1'
+        root = root.lstrip('0')
+        guess = '2'
         res = String_Math.s_pow(guess, root)
         p = 0
         d = '1'
+        f = True
         while True:
             while float(res) < float(num):
                 guess = String_Math.s_add(guess,d)
@@ -406,15 +610,21 @@ class String_Math:
                 if res == num:
                     if guess[-1] == '.':
                         return guess[:-1]
-                    return guess
+                    return guess[:depth]
+                f = False
             else:
-                guess = String_Math.s_add(guess, '-'+d)
+                if f == True:
+                    guess = '0'
+                    f = False
+                else:
+                    guess = String_Math.s_add(guess, '-'+d)
                 if len(guess) >= depth+2:
                     return guess
                 d = '0.'+ ('0'*p) + '1'
                 res = String_Math.s_pow(guess, root)
                 p += 1
-    
+
+    @staticmethod    
     def s_fact(num: str): ## Only works with integers at this time. 
         '''
         Will find the factorial for any integer passed as a string.
@@ -431,3 +641,6 @@ class String_Math:
             nums = num + ',' + nums
         *n, = nums.split(',')
         return String_Math.s_mult(*n)
+    
+if __name__ == '__main__':
+    String_Math.s_add('5','10','10')
